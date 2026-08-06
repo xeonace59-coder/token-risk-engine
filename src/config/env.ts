@@ -15,6 +15,15 @@ const envSchema = z.object({
     message: 'Must be an integer',
   }),
   X402_ASSET: z.string().min(1, 'Asset cannot be empty'),
+
+  // Provider APIs Configuration
+  GOPLUS_API_KEY: z.string().optional().default(''),
+  GOPLUS_BASE_URL: z.string().url('Must be a valid URL').default('https://api.gopluslabs.io'),
+  DEXSCREENER_BASE_URL: z.string().url('Must be a valid URL').default('https://api.dexscreener.com'),
+  ETHEREUM_RPC_URL: z.string().url('Must be a valid URL').or(z.literal('')).optional().default(''),
+  BASE_RPC_URL: z.string().url('Must be a valid URL').or(z.literal('')).optional().default(''),
+  REQUEST_TIMEOUT_MS: z.string().transform(Number).pipe(z.number().positive()).default('5000'),
+  MAX_RETRIES: z.string().transform(Number).pipe(z.number().nonnegative()).default('3'),
 });
 
 type Env = z.infer<typeof envSchema>;
@@ -42,4 +51,3 @@ export function getEnv(): Env {
 }
 
 export { envSchema };
-

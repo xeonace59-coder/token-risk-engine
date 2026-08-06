@@ -1,8 +1,9 @@
 import express, { Application, Request, Response } from 'express';
 import { errorHandler } from './middleware/error.js';
-import { x402Middleware } from './middleware/x402.js'; // pre-configured
+import { x402Middleware } from './middleware/x402.js';
 import healthRouter from './routes/health.js';
 import riskScanRouter from './routes/risk-scan.js';
+import openapiRouter from './routes/openapi.js';
 import logger from './utils/logger.js';
 import { getEnv } from './config/env.js';
 
@@ -17,8 +18,6 @@ function createApp(): Application {
 
   // Request ID middleware (for tracing)
   app.use((req, _res, next) => {
-    // In production use something like express-request-id
-    // For now, just attach a simple one
     req.requestId = `req_${Date.now()}_${Math.random().toString(36).substring(2, 8)}`;
     next();
   });
@@ -37,6 +36,7 @@ function createApp(): Application {
   // Routes
   app.use('/health', healthRouter);
   app.use('/v1', riskScanRouter);
+  app.use('/', openapiRouter);
 
   // 404 handler
   app.use('*', (req: Request, res: Response) => {
