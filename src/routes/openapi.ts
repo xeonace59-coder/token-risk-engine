@@ -154,7 +154,12 @@ const openApiSpec = {
           chain: { type: 'string', example: 'ethereum' },
           riskScore: { type: 'integer', minimum: 0, maximum: 100, example: 15 },
           riskLevel: { type: 'string', enum: ['low', 'medium', 'high', 'critical', 'inconclusive'], example: 'low' },
+          confidence: { type: 'string', enum: ['low', 'medium', 'high'], example: 'high' },
           dataCompleteness: { type: 'string', enum: ['complete', 'partial', 'insufficient'], example: 'complete' },
+          disclaimer: {
+            type: 'string',
+            example: "A 'low risk' classification does NOT mean 'no risk'. Inherent trading risks, price volatility, smart contract risks, and liquidity risks remain. This analysis is educational information only and does not constitute financial, investment, or legal advice.",
+          },
           details: {
             type: 'array',
             items: { type: 'string' },
