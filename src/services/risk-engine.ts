@@ -31,6 +31,27 @@ function isValidEvmAddress(address: string): boolean {
 }
 
 /**
+ * Returns a risk-level specific disclaimer string.
+ */
+export function getRiskDisclaimer(
+  level: RiskScanResponse['riskLevel']
+): string {
+  switch (level) {
+    case 'low':
+      return "A 'low risk' classification does NOT mean 'no risk'. Inherent trading risks, price volatility, smart contract risks, and liquidity risks remain. This analysis is educational information only and does not constitute financial, investment, or legal advice.";
+    case 'medium':
+      return "A 'medium risk' classification indicates a balanced risk/reward profile with potential for moderate drawdowns and market risks. Be cautious of leverage, position oversizing, and volatile price swings. Educational information only; not financial advice.";
+    case 'high':
+      return "A 'high risk' classification reflects a significant probability of sharp adverse price moves, sudden liquidity evaporation, or contract manipulation risk. Only trade with capital you can afford to lose completely. Educational information only; not financial advice.";
+    case 'critical':
+      return "A 'critical risk' classification indicates an extreme probability of severe or total loss, speculative/gambling-like conditions, or severe contract vulnerabilities (e.g. honeypot/blacklist). Participation should be strictly minimal or avoided entirely. Educational information only; not financial advice.";
+    case 'inconclusive':
+    default:
+      return "An 'inconclusive' classification means there is insufficient or unreliable data to accurately assess risk. This is NOT a 'safe' conclusion; treating an unassessed token as safe exposes users to unquantified, severe risks. Educational information only; not financial advice.";
+  }
+}
+
+/**
  * Perform real risk scan.
  */
 export async function assessRisk(
@@ -113,13 +134,16 @@ export async function assessRisk(
   // 1. Strict input validation
   if (!isValidEvmAddress(target)) {
     errors.push('Invalid EVM contract address format.');
+    const level = 'inconclusive';
     return {
       scanId,
       target,
       chain,
       riskScore: 0,
-      riskLevel: 'inconclusive',
+      riskLevel: level,
+      confidence: 'low',
       dataCompleteness: 'insufficient',
+      disclaimer: getRiskDisclaimer(level),
       details: ['Target must be a valid 40-character hex EVM address starting with 0x.'],
       contractControls,
       marketSafety,
@@ -136,13 +160,16 @@ export async function assessRisk(
   const normalizedChain = chain.toLowerCase();
   if (normalizedChain !== 'ethereum' && normalizedChain !== 'eth' && normalizedChain !== 'base') {
     errors.push(`Unsupported blockchain: ${chain}. Only Ethereum and Base are supported.`);
+    const level = 'inconclusive';
     return {
       scanId,
       target,
       chain,
       riskScore: 0,
-      riskLevel: 'inconclusive',
+      riskLevel: level,
+      confidence: 'low',
       dataCompleteness: 'insufficient',
+      disclaimer: getRiskDisclaimer(level),
       details: [`The chain '${chain}' is not supported. Supported chains are 'ethereum' and 'base'.`],
       contractControls,
       marketSafety,
@@ -228,7 +255,7 @@ export async function assessRisk(
     warnings.push(`RPC supplementary data unavailable: ${err.message || err}`);
   }
 
-  // 5. Evaluate Data Completeness
+  // 5. Evaluate Data Completeness & Confidence
   let dataCompleteness: RiskScanResponse['dataCompleteness'] = 'complete';
   if (!securitySuccess && !marketSuccess) {
     dataCompleteness = 'insufficient';
@@ -236,15 +263,25 @@ export async function assessRisk(
     dataCompleteness = 'partial';
   }
 
+  let confidence: RiskScanResponse['confidence'] = 'high';
+  if (dataCompleteness === 'insufficient') {
+    confidence = 'low';
+  } else if (dataCompleteness === 'partial') {
+    confidence = 'medium';
+  }
+
   if (dataCompleteness === 'insufficient') {
     errors.push('Insufficient data to perform a risk scan. Both GoPlus and DexScreener APIs failed.');
+    const level = 'inconclusive';
     return {
       scanId,
       target,
       chain,
       riskScore: 0,
-      riskLevel: 'inconclusive',
+      riskLevel: level,
+      confidence: 'low',
       dataCompleteness,
+      disclaimer: getRiskDisclaimer(level),
       details: ['Could not perform risk scan because external data providers failed.'],
       contractControls,
       marketSafety,
@@ -258,7 +295,7 @@ export async function assessRisk(
     };
   }
 
-  // 6. Compute Risk Score and generate evidence
+  // 6. Compute Risk Score and generate evidence with concrete metrics
   let riskScore = 0;
 
   // Honeypot (Critical)
@@ -267,7 +304,7 @@ export async function assessRisk(
     evidence.push({
       factor: 'Honeypot Detected',
       severity: 'critical',
-      message: 'Token behaves as a honeypot (cannot be sold or has restrictive sell execution).',
+      message: 'Token contract behaves as a honeypot (buy/sell restrictions detected by GoPlus).',
       provider: 'goplus',
     });
   }
@@ -278,7 +315,7 @@ export async function assessRisk(
     evidence.push({
       factor: 'Blacklist Control',
       severity: 'high',
-      message: 'Contract owner can blacklist addresses, preventing them from transferring tokens.',
+      message: 'Contract owner possesses active blacklist capabilities, enabling address blocking.',
       provider: 'goplus',
     });
   }
@@ -289,7 +326,7 @@ export async function assessRisk(
     evidence.push({
       factor: 'Unverified Source Code',
       severity: 'medium',
-      message: 'Contract source code is not verified on the block explorer.',
+      message: 'Contract source code is unverified on block explorers.',
       provider: 'goplus',
     });
   }
@@ -300,7 +337,7 @@ export async function assessRisk(
     evidence.push({
       factor: 'Proxy Pattern Detected',
       severity: 'medium',
-      message: 'Contract uses a proxy pattern, which allows the implementation code to be upgraded.',
+      message: 'Contract uses a proxy pattern, allowing underlying implementation upgrades.',
       provider: 'goplus',
     });
   }
@@ -311,7 +348,7 @@ export async function assessRisk(
     evidence.push({
       factor: 'Upgradeable without Timelock',
       severity: 'medium',
-      message: 'Contract is upgradeable but does not appear to use a timelock to protect users.',
+      message: 'Contract implementation is upgradeable without a timelock delay.',
       provider: 'goplus',
     });
   }
@@ -322,7 +359,7 @@ export async function assessRisk(
     evidence.push({
       factor: 'Owner Privileges Active',
       severity: 'low',
-      message: 'Contract possesses active owner-only critical functions and ownership is not renounced.',
+      message: 'Contract has active owner-only critical functions and ownership is not renounced.',
       provider: 'goplus',
     });
   }
@@ -333,12 +370,12 @@ export async function assessRisk(
     evidence.push({
       factor: 'Mintable Token',
       severity: 'medium',
-      message: 'Token contract has minting capabilities, allowing creation of new supply.',
+      message: 'Token contract contains active minting capability, allowing supply dilution.',
       provider: 'goplus',
     });
   }
 
-  // High Buy/Sell Taxes
+  // High Buy/Sell Taxes (with concrete metric percentages)
   const buyTax = marketSafety.buyTaxPercent;
   const sellTax = marketSafety.sellTaxPercent;
   if (buyTax !== null && buyTax > 10) {
@@ -348,7 +385,7 @@ export async function assessRisk(
     evidence.push({
       factor: 'High Buy Tax',
       severity,
-      message: `Token has a high buy tax of ${buyTax}%.`,
+      message: `Token has a high buy tax of ${buyTax.toFixed(1)}% (threshold > 10.0%).`,
       provider: 'goplus',
     });
   }
@@ -359,12 +396,12 @@ export async function assessRisk(
     evidence.push({
       factor: 'High Sell Tax',
       severity,
-      message: `Token has a high sell tax of ${sellTax}%.`,
+      message: `Token has a high sell tax of ${sellTax.toFixed(1)}% (threshold > 10.0%).`,
       provider: 'goplus',
     });
   }
 
-  // Low Liquidity Risk
+  // Low Liquidity Risk (with concrete USD metrics)
   const liquidity = marketSafety.liquidityUsd;
   if (liquidity !== null) {
     if (liquidity < 5000) {
@@ -372,7 +409,7 @@ export async function assessRisk(
       evidence.push({
         factor: 'Extremely Low Liquidity',
         severity: 'high',
-        message: `Liquidity is extremely low ($${liquidity.toLocaleString()}), presenting extreme slippage or exit risk.`,
+        message: `Liquidity is $${liquidity.toLocaleString()} USD (< $5,000 threshold), presenting extreme slippage risk.`,
         provider: 'dexscreener',
       });
     } else if (liquidity < 20000) {
@@ -380,32 +417,32 @@ export async function assessRisk(
       evidence.push({
         factor: 'Low Liquidity',
         severity: 'medium',
-        message: `Liquidity is relatively low ($${liquidity.toLocaleString()}).`,
+        message: `Liquidity is $${liquidity.toLocaleString()} USD (< $20,000 threshold).`,
         provider: 'dexscreener',
       });
     }
   }
 
-  // Token Age Check (Fresh Token)
+  // Token Age Check (Fresh Token with concrete days metric)
   const age = marketSafety.pairAgeDays;
   if (age !== null && age < 7) {
     riskScore += 10;
     evidence.push({
       factor: 'Recently Launched Pair',
       severity: 'low',
-      message: `Token pair is very fresh, created only ${age} days ago.`,
+      message: `Trading pair is only ${age} days old (< 7 days threshold).`,
       provider: 'dexscreener',
     });
   }
 
-  // Holder concentration
+  // Holder concentration (with concrete percentage metric)
   const topHoldersPct = holderDistribution.topHoldersPercent;
   if (topHoldersPct !== null && topHoldersPct > 80) {
     riskScore += 15;
     evidence.push({
       factor: 'High Holder Concentration',
       severity: 'medium',
-      message: `Top 10 holders own a concentrated ${topHoldersPct}% of the token supply.`,
+      message: `Top 10 holders own ${topHoldersPct.toFixed(1)}% of total token supply (> 80.0% threshold).`,
       provider: 'goplus',
     });
   }
@@ -418,6 +455,16 @@ export async function assessRisk(
   if (finalScore >= 80) riskLevel = 'critical';
   else if (finalScore >= 60) riskLevel = 'high';
   else if (finalScore >= 30) riskLevel = 'medium';
+
+  // False-signal prevention & conservative elevation
+  // Do not label "low" risk unless liquidity >= $50,000 and volume >= $10,000
+  const vol = marketSafety.volume24h;
+  if (riskLevel === 'low') {
+    if (liquidity === null || liquidity < 50000 || vol === null || vol < 10000) {
+      riskLevel = 'medium';
+      warnings.push('Risk level conservatively elevated to medium due to moderate liquidity (< $50,000 USD) or volume (< $10,000 USD).');
+    }
+  }
 
   // Construct readable details summaries
   if (evidence.length === 0) {
@@ -434,7 +481,9 @@ export async function assessRisk(
     chain,
     riskScore: finalScore,
     riskLevel,
+    confidence,
     dataCompleteness,
+    disclaimer: getRiskDisclaimer(riskLevel),
     details,
     contractControls,
     marketSafety,
@@ -484,7 +533,9 @@ function runLegacySimulation(target: string, scanType: ScanType, scanId: string,
     target,
     riskScore: score,
     riskLevel: level,
+    confidence: 'high',
     dataCompleteness: 'complete',
+    disclaimer: getRiskDisclaimer(level),
     details: active.length > 0 ? active.map((f) => f.detail) : ['No significant risk factors identified.'],
     contractControls: {
       isVerified: null,

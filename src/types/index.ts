@@ -5,6 +5,7 @@ export type ScanType = "address" | "domain" | "tx";
 export interface RiskScanRequest {
   target: string;
   scanType: ScanType;
+  chain?: string;
 }
 
 export interface ContractControls {
@@ -66,7 +67,9 @@ export interface RiskScanResponse {
   chain?: string;
   riskScore: number; // 0-100
   riskLevel: "low" | "medium" | "high" | "critical" | "inconclusive";
+  confidence: "low" | "medium" | "high";
   dataCompleteness: "complete" | "partial" | "insufficient";
+  disclaimer: string;
   details: string[];
   contractControls: ContractControls;
   marketSafety: MarketSafety;
