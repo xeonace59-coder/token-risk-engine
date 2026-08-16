@@ -38,16 +38,16 @@ export function getRiskDisclaimer(
 ): string {
   switch (level) {
     case 'low':
-      return "A 'low risk' classification does NOT mean 'no risk'. Inherent trading risks, price volatility, smart contract risks, and liquidity risks remain. This analysis is educational information only and does not constitute financial, investment, or legal advice.";
+      return "A 'low risk' classification does NOT mean 'no risk'. Inherent trading risks, price volatility, smart contract risks, and liquidity risks remain. Past performance is no guarantee of future results. This analysis is provided for educational purposes only and does not constitute financial, investment, or legal advice.";
     case 'medium':
-      return "A 'medium risk' classification indicates a balanced risk/reward profile with potential for moderate drawdowns and market risks. Be cautious of leverage, position oversizing, and volatile price swings. Educational information only; not financial advice.";
+      return "A 'medium risk' classification indicates a balanced risk/reward profile with potential for moderate drawdowns and market risks. Be cautious of leverage, position oversizing, and volatile price swings. Past performance is no guarantee of future results. Educational information only; not financial advice.";
     case 'high':
-      return "A 'high risk' classification reflects a significant probability of sharp adverse price moves, sudden liquidity evaporation, or contract manipulation risk. Only trade with capital you can afford to lose completely. Educational information only; not financial advice.";
+      return "A 'high risk' classification reflects a significant probability of sharp adverse price moves, sudden liquidity evaporation, or contract manipulation risk. Only trade with capital you can afford to lose completely. Past performance is no guarantee of future results. Educational information only; not financial advice.";
     case 'critical':
-      return "A 'critical risk' classification indicates an extreme probability of severe or total loss, speculative/gambling-like conditions, or severe contract vulnerabilities (e.g. honeypot/blacklist). Participation should be strictly minimal or avoided entirely. Educational information only; not financial advice.";
+      return "A 'critical risk' classification indicates an extreme probability of severe or total loss, speculative/gambling-like conditions, or severe contract vulnerabilities (e.g. honeypot/blacklist). Participation should be strictly minimal or avoided entirely. Past performance is no guarantee of future results. Educational information only; not financial advice.";
     case 'inconclusive':
     default:
-      return "An 'inconclusive' classification means there is insufficient or unreliable data to accurately assess risk. This is NOT a 'safe' conclusion; treating an unassessed token as safe exposes users to unquantified, severe risks. Educational information only; not financial advice.";
+      return "An 'inconclusive' classification indicates that the market is showing very low or no momentum and/or there is insufficient or unreliable data to assign a meaningful risk level. This inconclusive period can last from minutes to multiple sessions depending on market activity and data availability. Note that this does NOT mean 'low risk' or 'safe'; proceed with extreme caution. Past performance is no guarantee of future results. This analysis is provided for educational purposes only and does not constitute financial or investment advice.";
   }
 }
 
