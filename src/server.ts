@@ -1,6 +1,5 @@
 import express, { Application, Request, Response } from 'express';
 import { errorHandler } from './middleware/error.js';
-import { x402Middleware } from './middleware/x402.js';
 import healthRouter from './routes/health.js';
 import riskScanRouter from './routes/risk-scan.js';
 import openapiRouter from './routes/openapi.js';

@@ -185,7 +185,6 @@ export async function assessRisk(
 
   let securitySuccess = false;
   let marketSuccess = false;
-  let rpcSuccess = false;
 
   // 2. Fetch security data from GoPlus
   try {
@@ -244,7 +243,6 @@ export async function assessRisk(
   try {
     providerStatus.rpc = 'ok';
     const chainData = await providers.rpc.fetchChainData(chain, target);
-    rpcSuccess = true;
 
     deployerProfile.deployerAddress = chainData.deployerAddress;
     deployerProfile.deployerBalanceEth = chainData.deployerBalanceEth;

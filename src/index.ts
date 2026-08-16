@@ -5,7 +5,7 @@ import { getEnv } from './config/env.js';
 // Perform env validation at startup (will throw if invalid)
 try {
   getEnv();
-} catch (err) {
+} catch (_err) {
   console.error('❌ Failed to start: invalid environment configuration');
   process.exit(1);
 }

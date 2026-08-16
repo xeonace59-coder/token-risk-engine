@@ -80,7 +80,7 @@ async function handleMessage(rawMessage: string) {
         });
         break;
 
-      case 'tools/call':
+      case 'tools/call': {
         const { name, arguments: args } = request.params || {};
         if (name !== 'scan_token_risk') {
           sendError(request.id, -32601, `Method not found: Tool ${name} does not exist`);
@@ -127,6 +127,7 @@ async function handleMessage(rawMessage: string) {
           });
         }
         break;
+      }
 
       default:
         sendError(request.id, -32601, `Method not found: ${request.method}`);
