@@ -1,4 +1,4 @@
-import { envSchema } from '../dist/config/env.js';
+import { envSchema } from '../src/config/env.js';
 
 describe('Environment Schema Validation', () => {
 

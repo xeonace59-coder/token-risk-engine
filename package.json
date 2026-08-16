@@ -12,6 +12,19 @@
     "test": "jest --coverage",
     "lint": "eslint src/**/*.ts"
   },
+  "jest": {
+    "preset": "ts-jest",
+    "testEnvironment": "node",
+    "setupFiles": [
+      "<rootDir>/test/setup-env.js"
+    ],
+    "testMatch": [
+      "**/test/**/*.test.ts"
+    ],
+    "moduleNameMapper": {
+      "^(\\.\\.?/.*)\\.js$": "$1"
+    }
+  },
   "dependencies": {
     "express": "^4.21.0",
     "@x402/express": "^2.19.0",
