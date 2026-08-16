@@ -191,7 +191,8 @@ describe('Risk Engine - Provider Backed Tests', () => {
     const response = await assessRisk(targetAddress, scanType, 'ethereum', providers);
 
     expect(response.riskScore).toBe(25);
-    expect(response.riskLevel).toBe('low'); // score < 30
+    // Elevated conservatively from low to medium due to low liquidity (< $50,000 USD)
+    expect(response.riskLevel).toBe('medium');
     expect(response.evidence[0].factor).toBe('Extremely Low Liquidity');
   });
 
