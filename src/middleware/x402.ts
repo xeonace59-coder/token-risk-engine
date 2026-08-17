@@ -1,10 +1,9 @@
 import type { RequestHandler } from 'express';
 import { getEnv } from '../config/env.js';
+import * as x402Module from '@x402/express';
 
 const env = getEnv();
-
-// Import the @x402/express module (CommonJS)
-const x402 = require('@x402/express');
+const x402 = x402Module as any;
 
 // The package exports named functions.
 // Use `paymentMiddlewareFromConfig` to create middleware with our config.
