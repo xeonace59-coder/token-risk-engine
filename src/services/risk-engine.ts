@@ -16,7 +16,7 @@ import {
   DexScreenerMarketDataProvider,
   RpcChainDataProvider,
 } from './providers.js';
-import { logger } from '../utils/logger.js';
+import logger from '../utils/logger.js';
 
 // Instantiate default providers
 const defaultSecurityProvider = new GoPlusTokenSecurityProvider();

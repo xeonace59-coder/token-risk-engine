@@ -1,6 +1,6 @@
 import type { RequestHandler } from 'express';
 import { getEnv } from '../config/env.js';
-import * as x402Module from '@x402/express';
+const x402Module = require('@x402/express');
 
 const env = getEnv();
 const x402 = x402Module as any;
