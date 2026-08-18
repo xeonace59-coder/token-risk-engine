@@ -129,6 +129,19 @@ The service returns a normalized, stable, backward-compatible JSON schema:
 
 ---
 
+---
+
+## Render Deployment
+
+To deploy this service on Render (or similar Web Service platform):
+
+- **Root Directory**: Blank / repository root (`.`)
+- **Build Command**: `npm install && npm run build` (or `npm install` — `postinstall` automatically executes `npm run build`)
+- **Start Command**: `node dist/index.js` (or `npm start`)
+- **Environment Variables**: Ensure `X402_PAYMENT_URL`, `X402_AMOUNT`, and `X402_ASSET` are configured in your Render Dashboard.
+
+*Note: `dist/` is gitignored and compiled automatically at build time during deployment.*
+
 ## Local Setup
 
 1. **Install dependencies**

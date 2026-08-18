@@ -10,7 +10,8 @@
     "mcp": "node dist/mcp-server.js",
     "pretest": "npm run build",
     "test": "jest --coverage",
-    "lint": "eslint src/**/*.ts"
+    "lint": "eslint src/**/*.ts",
+    "postinstall": "npm run build"
   },
   "jest": {
     "preset": "ts-jest",

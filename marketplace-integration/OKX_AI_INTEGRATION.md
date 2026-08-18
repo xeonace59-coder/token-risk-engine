@@ -12,11 +12,13 @@ Since our Agent is lightweight, read-only, and fully stateless, it can be deploy
 
 ---
 
-## Agent Metadata
+## Agent Metadata & Branding
 
 - **Name**: `On-Chain Token Risk Scan Agent`
 - **Description**: `Advanced token-security and safety scanning engine evaluating contract privileges, honeypots, buy/sell taxes, and liquidity indicators on Ethereum & Base.`
 - **Version**: `1.0.0`
+- **Icon / Logo Asset**: `/assets/agent-logo.svg` (512x512 SVG branding icon for ASP marketplace registry)
+- **Environment Template**: `/.env.example` (Reference environment configuration file)
 - **Supported Chains**: `Ethereum (mainnet)`, `Base (mainnet)`
 - **Read-Only**: Yes (This agent is completely non-custodial and read-only. It does not sign transactions, request private keys, or perform any trading).
 
@@ -90,8 +92,10 @@ A formatted JSON string conforming to the `RiskScanResponse` format (detailed in
   "target": "0x1234567890abcdef1234567890abcdef12345678",
   "chain": "base",
   "riskScore": 15,
-  "riskLevel": "low",
+  "riskLevel": "medium",
+  "confidence": "high",
   "dataCompleteness": "complete",
+  "disclaimer": "A 'medium risk' classification indicates a balanced risk/reward profile with potential for moderate drawdowns and market risks. Be cautious of leverage, position oversizing, and volatile price swings. Past performance is no guarantee of future results. Educational information only; not financial advice.",
   "details": [
     "[LOW] Contract possesses active owner-only critical functions and ownership is not renounced. (Source: goplus)"
   ],
@@ -144,7 +148,9 @@ A formatted JSON string conforming to the `RiskScanResponse` format (detailed in
     "dexscreener": "ok",
     "rpc": "skipped"
   },
-  "warnings": [],
+  "warnings": [
+    "Risk level conservatively elevated to medium due to moderate liquidity (< $50,000 USD) or volume (< $10,000 USD)."
+  ],
   "errors": [],
   "timestamp": "2026-07-26T15:42:10.123Z"
 }
