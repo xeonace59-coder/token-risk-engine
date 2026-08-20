@@ -15,6 +15,7 @@ const envSchema = z.object({
     message: 'Must be an integer',
   }),
   X402_ASSET: z.string().min(1, 'Asset cannot be empty'),
+  X402_NETWORK: z.string().default('eip155:84532'),
 
   // Provider APIs Configuration
   GOPLUS_API_KEY: z.string().optional().default(''),
