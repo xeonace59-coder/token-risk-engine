@@ -1,5 +1,6 @@
 import type { RequestHandler } from 'express';
 import { getEnv } from '../config/env.js';
+// @ts-expect-error Module resolution setting
 import * as x402Module from '@x402/express';
 
 const env = getEnv();

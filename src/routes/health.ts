@@ -5,7 +5,7 @@ import { asyncHandler } from '../utils/async.js';
 const router = Router();
 
 router.get(
-  '/health',
+  '/',
   asyncHandler((_req: Request, res: Response<HealthResponse>) => {
     const response: HealthResponse = {
       status: 'ok',
