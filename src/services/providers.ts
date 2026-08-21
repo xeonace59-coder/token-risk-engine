@@ -109,13 +109,13 @@ export class GoPlusTokenSecurityProvider implements TokenSecurityProvider {
     }
 
     const payload = await response.json();
-    if (payload.code !== 1 || !payload.result) {
-      throw new Error(`GoPlus API returned error: ${payload.message || 'Unknown error'}`);
+    if ((payload as any).code !== 1 || !(payload as any).result) {
+    throw new Error(`GoPlus API returned error: ${(payload as any).message || 'Unknown error'}`);
     }
 
-    const tokenData = payload.result[targetAddress] || payload.result[address];
+    const tokenData = (payload as any).result[targetAddress] || (payload as any).result[address];
     if (!tokenData) {
-      throw new Error(`No security results found for target ${targetAddress}`);
+     throw new Error(`No security results found for target ${targetAddress}`);
     }
 
     // Helper to parse numeric values safely
