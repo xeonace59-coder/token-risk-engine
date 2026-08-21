@@ -1,6 +1,5 @@
 import express, { Application, Request, Response } from 'express';
 import { errorHandler } from './middleware/error.js';
-import healthRouter from './routes/health.js';
 import riskScanRouter from './routes/risk-scan.js';
 import openapiRouter from './routes/openapi.js';
 import logger from './utils/logger.js';
@@ -10,6 +9,12 @@ const env = getEnv();
 
 function createApp(): Application {
   const app = express();
+
+  // Fast-path /health endpoint placed at the top before any middleware
+  app.get('/health', (_req: Request, res: Response) => {
+    res.setHeader('Content-Type', 'application/json');
+    res.status(200).send(JSON.stringify({ status: 'ok', timestamp: Date.now() }));
+  });
 
   // Standard middleware
   app.use(express.json());
@@ -21,19 +26,20 @@ function createApp(): Application {
     next();
   });
 
-  // Logger middleware
+  // Logger middleware (skip /health)
   app.use((req, _res, next) => {
-    logger.info({
-      msg: `${req.method} ${req.path}`,
-      method: req.method,
-      path: req.path,
-      query: req.query,
-    });
+    if (req.path !== '/health') {
+      logger.info({
+        msg: `${req.method} ${req.path}`,
+        method: req.method,
+        path: req.path,
+        query: req.query,
+      });
+    }
     next();
   });
 
   // Routes
-  app.use('/health', healthRouter);
   app.use('/v1', riskScanRouter);
   app.use('/', openapiRouter);
 
