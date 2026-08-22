@@ -1,18 +1,12 @@
 import { Router, Request, Response } from 'express';
-import { HealthResponse } from '../types/index.js';
-import { asyncHandler } from '../utils/async.js';
 
 const router = Router();
 
-router.get(
-  '/',
-  asyncHandler((_req: Request, res: Response<HealthResponse>) => {
-    const response: HealthResponse = {
-      status: 'ok',
-      timestamp: Date.now(),
-    };
-    res.json(response);
-  })
-);
+router.get('/', (_req: Request, res: Response) => {
+  res.json({
+    status: 'ok',
+    timestamp: Date.now(),
+  });
+});
 
 export default router;
