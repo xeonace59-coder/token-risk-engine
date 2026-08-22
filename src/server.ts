@@ -1,5 +1,6 @@
 import express, { Application, Request, Response } from 'express';
 import { errorHandler } from './middleware/error.js';
+import healthRouter from './routes/health.js';
 import riskScanRouter from './routes/risk-scan.js';
 import openapiRouter from './routes/openapi.js';
 import logger from './utils/logger.js';
@@ -10,11 +11,8 @@ const env = getEnv();
 function createApp(): Application {
   const app = express();
 
-  // Fast-path /health endpoint placed at the top before any middleware
-  app.get('/health', (_req: Request, res: Response) => {
-    res.setHeader('Content-Type', 'application/json');
-    res.status(200).send(JSON.stringify({ status: 'ok', timestamp: Date.now() }));
-  });
+  // Fast-path /health endpoint placed at top before any middleware
+  app.use('/health', healthRouter);
 
   // Standard middleware
   app.use(express.json());
