@@ -9,12 +9,12 @@ const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
   LOG_LEVEL: z.string().optional(),
 
-  // x402 Configuration (make optional for now)
-  X402_PAYMENT_URL: z.string().url('Must be a valid URL').optional().default('http://localhost:3000/pay'),
+  // x402 Configuration
+  X402_PAYMENT_URL: z.string().url('Must be a valid URL'),
   X402_AMOUNT: z.string().transform(Number).pipe(z.number().positive()).refine(val => Number.isInteger(val), {
     message: 'Must be an integer',
-  }).optional().default('1'),
-  X402_ASSET: z.string().min(1, 'Asset cannot be empty').optional().default('WEI'),
+  }),
+  X402_ASSET: z.string().min(1, 'Asset cannot be empty'),
   X402_NETWORK: z.string().default('eip155:84532'),
 
   // Provider APIs Configuration
