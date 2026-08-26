@@ -1,34 +1,31 @@
 import type { RequestHandler } from 'express';
-import { getEnv } from '../config/env.js';
 // @ts-expect-error Module resolution setting
-import * as x402Module from '@x402/express';
+import { paymentMiddlewareFromConfig } from '@x402/express';
+// @ts-expect-error Module resolution setting
+import { ExactEvmScheme } from '@x402/evm/exact/server';
 
-const env = getEnv();
-const x402 = x402Module as any;
+const payToAddress = process.env.X402_PAY_TO || '0x6d05cb3a50279600bf5dccbcf9c8342c57b9c325';
+const network = process.env.X402_NETWORK || 'eip155:84532';
+const price = process.env.X402_PRICE || '5';
 
 const routes = {
-  '/v1/risk-scan': {
+  'POST /risk-scan': {
     accepts: [
       {
         scheme: 'exact',
-        network: env.X402_NETWORK,
-        payTo: env.X402_PAYMENT_URL,
-        price: String(env.X402_AMOUNT),
+        network,
+        payTo: payToAddress,
+        price,
       },
     ],
-    description: 'Risk scan service (x402 payment required)',
+    description: 'NEXARA Token Risk Scan Service (x402 payment required)',
   },
 };
 
-let x402Middleware: RequestHandler;
-if (typeof x402.paymentMiddlewareFromConfig === 'function') {
-  x402Middleware = x402.paymentMiddlewareFromConfig(routes);
-} else if (typeof x402.paymentMiddleware === 'function') {
-  x402Middleware = x402.paymentMiddleware(routes);
-} else if (typeof x402 === 'function') {
-  x402Middleware = x402(routes);
-} else {
-  throw new Error('Could not find x402 middleware function in @x402/express');
-}
+const scheme = new ExactEvmScheme();
 
-export { x402Middleware };
+export const x402Middleware: RequestHandler = paymentMiddlewareFromConfig(
+  routes as any,
+  undefined,
+  [{ network, server: scheme }]
+);
