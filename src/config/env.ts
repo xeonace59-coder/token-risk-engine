@@ -10,10 +10,12 @@ const envSchema = z.object({
   LOG_LEVEL: z.string().optional(),
 
   // x402 Configuration
-  X402_PAYMENT_URL: z.string().url('Must be a valid URL').optional().default('https://token-risk-engine.onrender.com'),
-  X402_AMOUNT: z.string().transform(Number).pipe(z.number().positive()).optional().default('5'),
-  X402_ASSET: z.string().min(1, 'Asset cannot be empty').optional().default('USD'),
-  X402_NETWORK: z.string().default('eip155:196'),
+  X402_PAYMENT_URL: z.string().url('Must be a valid URL'),
+  X402_AMOUNT: z.string().transform(Number).pipe(z.number().positive()).refine(val => Number.isInteger(val), {
+    message: 'Must be an integer',
+  }),
+  X402_ASSET: z.string().min(1, 'Asset cannot be empty'),
+  X402_NETWORK: z.string().default('eip155:84532'),
   X402_PAY_TO: z.string().optional().default('0x6d05cb3a50279600bf5dccbcf9c8342c57b9c325'),
 
   // Provider APIs Configuration
