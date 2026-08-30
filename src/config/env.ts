@@ -10,7 +10,7 @@ const envSchema = z.object({
   LOG_LEVEL: z.string().optional(),
 
   // x402 Configuration
-  X402_PAYMENT_URL: z.string().url().optional()('Must be a valid URL'),
+  X402_PAYMENT_URL: z.string().url('Must be a valid URL').optional(),
   X402_AMOUNT: z.string().transform(Number).pipe(z.number().positive()).refine(val => Number.isInteger(val), {
     message: 'Must be an integer',
   }),
