@@ -10,7 +10,7 @@ const envSchema = z.object({
   LOG_LEVEL: z.string().optional(),
 
   // x402 Configuration
-  X402_PAYMENT_URL: z.string().url('Must be a valid URL'),
+  X402_PAYMENT_URL: z.string().url().optional()('Must be a valid URL'),
   X402_AMOUNT: z.string().transform(Number).pipe(z.number().positive()).refine(val => Number.isInteger(val), {
     message: 'Must be an integer',
   }),
@@ -25,6 +25,10 @@ const envSchema = z.object({
   BASE_RPC_URL: z.string().url('Must be a valid URL').or(z.literal('')).optional().default(''),
   REQUEST_TIMEOUT_MS: z.string().transform(Number).pipe(z.number().positive()).default('5000'),
   MAX_RETRIES: z.string().transform(Number).pipe(z.number().nonnegative()).default('3'),
+  // OKX Wallet Configuration
+  WALLET_EVM_ADDRESS: z.string().regex(/^0x[a-fA-F0-9]{40}$/, 'Invalid EVM address format').optional(),
+  WALLET_SOL_ADDRESS: z.string().min(32, 'Invalid Solana address format').optional(),
+  OKX_WALLET_ID: z.string().uuid('Invalid OKX Wallet ID format').optional(),
 });
 
 type Env = z.infer<typeof envSchema>;
