@@ -1,34 +1,37 @@
 import type { RequestHandler } from 'express';
-import { getEnv } from '../config/env.js';
 // @ts-expect-error Module resolution setting
-import * as x402Module from '@x402/express';
+import { paymentMiddleware, x402ResourceServer } from '@okxweb3/x402-express';
+// @ts-expect-error Module resolution setting
+import { ExactEvmScheme } from '@okxweb3/x402-evm/exact/server';
+import { OKXFacilitatorClient } from '@okxweb3/x402-core';
 
-const env = getEnv();
-const x402 = x402Module as any;
+const NETWORK = process.env.X402_NETWORK || 'eip155:196';
+const PAY_TO = process.env.X402_PAY_TO || '0x6d05cb3a50279600bf5dccbcf9c8342c57b9c325';
+const PRICE = process.env.X402_PRICE || '$5.00';
 
-const routes = {
-  '/v1/risk-scan': {
-    accepts: [
-      {
-        scheme: 'exact',
-        network: env.X402_NETWORK,
-        payTo: env.X402_PAYMENT_URL,
-        price: String(env.X402_AMOUNT),
-      },
-    ],
-    description: 'Risk scan service (x402 payment required)',
+const facilitatorClient = new OKXFacilitatorClient({
+  apiKey: process.env.OKX_API_KEY || 'dummy_api_key',
+  secretKey: process.env.OKX_SECRET_KEY || 'dummy_secret_key',
+  passphrase: process.env.OKX_PASSPHRASE || 'dummy_passphrase',
+});
+
+const resourceServer = new x402ResourceServer(facilitatorClient);
+resourceServer.register(NETWORK, new ExactEvmScheme());
+
+export const x402Middleware: RequestHandler = paymentMiddleware(
+  {
+    'POST /risk-scan': {
+      accepts: [
+        {
+          scheme: 'exact',
+          network: NETWORK,
+          payTo: PAY_TO,
+          price: PRICE,
+        },
+      ],
+      description: 'NEXARA Token Risk Scan Service (x402 payment required)',
+      mimeType: 'application/json',
+    },
   },
-};
-
-let x402Middleware: RequestHandler;
-if (typeof x402.paymentMiddlewareFromConfig === 'function') {
-  x402Middleware = x402.paymentMiddlewareFromConfig(routes);
-} else if (typeof x402.paymentMiddleware === 'function') {
-  x402Middleware = x402.paymentMiddleware(routes);
-} else if (typeof x402 === 'function') {
-  x402Middleware = x402(routes);
-} else {
-  throw new Error('Could not find x402 middleware function in @x402/express');
-}
-
-export { x402Middleware };
+  resourceServer
+);

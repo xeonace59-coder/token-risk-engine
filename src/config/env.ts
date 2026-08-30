@@ -16,6 +16,7 @@ const envSchema = z.object({
   }),
   X402_ASSET: z.string().min(1, 'Asset cannot be empty'),
   X402_NETWORK: z.string().default('eip155:84532'),
+  X402_PAY_TO: z.string().optional().default('0x6d05cb3a50279600bf5dccbcf9c8342c57b9c325'),
 
   // Provider APIs Configuration
   GOPLUS_API_KEY: z.string().optional().default(''),

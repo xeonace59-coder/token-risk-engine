@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
 import { ErrorResponse } from '../types/index.js';
 import logger from '../utils/logger.js';
+import { ZodError } from 'zod';
 
 export function errorHandler(
   err: Error,
@@ -18,11 +19,19 @@ export function errorHandler(
     method: req.method,
   });
 
-  // Let x402 middleware errors pass through (402 responses are valid, not errors)
-  // Only handle non-2xx errors that our app throws
+  // Handle Zod validation errors as 400 Bad Request
+  if (err instanceof ZodError || err.name === 'ZodError') {
+    const response: ErrorResponse = {
+      error: 'Validation Error',
+      code: 'VALIDATION_ERROR',
+      details: (err as ZodError).issues || (err as ZodError).errors || err.message,
+    };
+    res.status(400).json(response);
+    return;
+  }
 
-  const status = 'status' in err && typeof err.status === 'number' ? err.status : 500;
-  const code = 'code' in err && typeof err.code === 'string' ? err.code : undefined;
+  const status = 'status' in err && typeof err.status === 'number' ? (err as any).status : 500;
+  const code = 'code' in err && typeof err.code === 'string' ? (err as any).code : undefined;
 
   const response: ErrorResponse = {
     error: status === 500 ? 'Internal Server Error' : err.message,
