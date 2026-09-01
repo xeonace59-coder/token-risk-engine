@@ -1,4 +1,4 @@
-import { Router, Request, Response } from 'express';
+import { Router, Request, Response, NextFunction } from 'express';
 import { RiskScanResponse } from '../types/index.js';
 import { z } from 'zod';
 import { assessRisk } from '../services/risk-engine.js';
@@ -14,13 +14,20 @@ const riskScanSchema = z.object({
   chain: z.string().optional().default('ethereum'),
 });
 
-// POST /v1/risk-scan - protected by x402
+// POST /v1/risk-scan - validated first, then protected by x402
 router.post(
   '/risk-scan',
+  asyncHandler(async (req: Request, res: Response, next: NextFunction) => {
+    const parseResult = riskScanSchema.safeParse(req.body);
+    if (!parseResult.success) {
+      return res.status(400).json({ error: parseResult.error.errors });
+    }
+    (req as any).validatedBody = parseResult.data;
+    next();
+  }),
   x402Middleware, // real x402 middleware (handles 402 responses)
   asyncHandler(async (req: Request, res: Response<RiskScanResponse>) => {
-    // Validate request body
-    const parsed = riskScanSchema.parse(req.body);
+    const parsed = (req as any).validatedBody;
 
     // Call real provider-backed risk engine
     const result = await assessRisk(parsed.target, parsed.scanType, parsed.chain);
@@ -34,7 +41,6 @@ router.post(
         amount: String(payment.amount || '0'),
       };
     } else if (req.headers['payment-signature']) {
-      // Mock/fallback indicator if header was present and bypassed in testing
       result.x402Payment = {
         verified: true,
         asset: process.env.X402_ASSET || 'testcoin',
