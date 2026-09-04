@@ -10,6 +10,7 @@ const env = getEnv();
 
 function createApp(): Application {
   const app = express();
+  app.set('trust proxy', true);
 
   // Fast-path /health endpoint placed at top before any middleware
   app.use('/health', healthRouter);
