@@ -1,0 +1,69 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "NEXARA Token Risk Engine API",
+    "version": "1.0.0",
+    "description": "Real-time risk scoring for ERC-20 tokens — flags honeypots, ownership risk, liquidity manipulation, and contract vulnerabilities."
+  },
+  "servers": [
+    {
+      "url": "https://token-risk-engine.onrender.com"
+    }
+  ],
+  "paths": {
+    "/v1/risk-scan": {
+      "post": {
+        "summary": "Scan target for risks",
+        "description": "Performs a risk analysis on a specified target address, domain, or transaction.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "target",
+                  "scanType"
+                ],
+                "properties": {
+                  "target": {
+                    "type": "string",
+                    "description": "Target address, domain, or transaction hash to scan",
+                    "example": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"
+                  },
+                  "scanType": {
+                    "type": "string",
+                    "enum": [
+                      "address",
+                      "domain",
+                      "tx"
+                    ],
+                    "description": "Type of target being scanned",
+                    "example": "address"
+                  },
+                  "chain": {
+                    "type": "string",
+                    "default": "ethereum",
+                    "description": "Blockchain network identifier",
+                    "example": "ethereum"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Risk assessment scan result"
+          },
+          "400": {
+            "description": "Invalid parameters (missing or malformed target / scanType)"
+          },
+          "402": {
+            "description": "Payment Required via x402 standard"
+          }
+        }
+      }
+    }
+  }
+}
