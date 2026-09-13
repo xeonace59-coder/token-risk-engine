@@ -44,7 +44,7 @@ router.post(
       result.x402Payment = {
         verified: true,
         asset: process.env.X402_ASSET || 'testcoin',
-        amount: String(process.env.X402_AMOUNT || '100'),
+        amount: String(process.env.X402_AMOUNT || '1'),
       };
     }
 

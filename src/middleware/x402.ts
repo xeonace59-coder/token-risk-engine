@@ -7,7 +7,7 @@ import { OKXFacilitatorClient } from '@okxweb3/x402-core';
 
 const NETWORK = process.env.X402_NETWORK || 'eip155:196';
 const PAY_TO = process.env.X402_PAY_TO || '0x6d05cb3a50279600bf5dccbcf9c8342c57b9c325';
-const PRICE = process.env.X402_PRICE || '$5.00';
+const PRICE = process.env.X402_PRICE || '$1.00';
 
 const facilitatorClient = new OKXFacilitatorClient({
   apiKey: process.env.OKX_API_KEY || 'dummy_api_key',
